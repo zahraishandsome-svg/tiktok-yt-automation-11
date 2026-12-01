@@ -78,6 +78,7 @@ _PROFILE_BATCH = 150         # default fetch limit — covers a whole profile, s
 
 
 _SECUIDS = None
+_STATIC_IDS = {}
 
 
 def _profile_url(tiktok_username: str) -> str:
@@ -94,10 +95,48 @@ def _profile_url(tiktok_username: str) -> str:
             for ch in cfg.get("channels") or []:
                 if ch.get("tiktok_secuid"):
                     _SECUIDS[str(ch.get("tiktok_username"))] = ch["tiktok_secuid"]
+                if ch.get("tiktok_video_ids"):
+                    _STATIC_IDS[str(ch.get("tiktok_username"))] = [str(i) for i in ch["tiktok_video_ids"]]
         except Exception as exc:  # noqa: BLE001
             logger.warning("could not read tiktok_secuid from channels.yaml: %s", exc)
     sec = _SECUIDS.get(tiktok_username)
     return f"tiktokuser:{sec}" if sec else f"https://www.tiktok.com/@{tiktok_username}"
+
+
+
+def _videos_from_static_ids(tiktok_username: str) -> List[Dict[str, Any]]:
+    """Fallback for profiles TikTok refuses to list (embedding disabled AND the secUid item list
+    comes back empty, e.g. @iammoeyzz Dec 2026): channels.yaml `tiktok_video_ids` holds the
+    profile's video ids (read from the profile page); each one is fetched on its own, which works."""
+    _profile_url(tiktok_username)          # loads channels.yaml into the registries
+    ids = _STATIC_IDS.get(tiktok_username) or []
+    out = []
+    for vid in ids:
+        url = f"https://www.tiktok.com/@{tiktok_username}/video/{vid}"
+        opts = {"quiet": True, "no_warnings": True, "skip_download": True}
+        _inject_cookies(opts)
+        _inject_impersonate(opts)
+        e = None
+        for attempt in range(3):
+            try:
+                with yt_dlp.YoutubeDL(opts) as ydl:
+                    e = ydl.extract_info(url, download=False)
+                break
+            except Exception as exc:  # noqa: BLE001
+                if _is_impersonate_error(exc) and opts.pop("impersonate", None) is not None:
+                    continue
+                logger.warning("static id %s: %s", vid, str(exc)[:200])
+        if not e:
+            continue
+        if "/photo/" in (e.get("webpage_url") or "") or not e.get("duration"):
+            continue
+        out.append({"id": str(e.get("id") or vid), "url": e.get("webpage_url") or url,
+                    "title": _clean_title(e.get("title") or ""), "description": e.get("description") or "",
+                    "timestamp": e.get("timestamp"), "duration": e.get("duration"),
+                    "view_count": e.get("view_count"), "width": e.get("width"), "height": e.get("height")})
+    out.sort(key=lambda v: v.get("timestamp") or 0, reverse=True)
+    logger.info("Static id list for @%s: %d of %d video(s) fetched one by one", tiktok_username, len(out), len(ids))
+    return out
 
 
 def get_profile_videos(tiktok_username: str,
@@ -166,6 +205,11 @@ def get_profile_videos(tiktok_username: str,
                 )
                 return None   # â† distinct from empty profile
 
+    if not info or not [e for e in (info.get("entries") or []) if e]:
+        _profile_url(tiktok_username)
+        if _STATIC_IDS.get(tiktok_username):
+            vids = _videos_from_static_ids(tiktok_username)
+            return vids[:end] if end else vids
     if not info or "entries" not in info:
         logger.warning("No entries returned for @%s â€” profile is empty or private", tiktok_username)
         return []   # â† accessible but empty
