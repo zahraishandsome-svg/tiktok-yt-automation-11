@@ -3,38 +3,8 @@
 channels:
   - id: channel_2
     # Onboarded 2026-12-02 (owner: Shorts, 1 latest + 1 popular, US audience).
-    # Profile has embedding disabled -> listed via tiktokuser:<secUid> (src/tiktok_downloader._profile_url).
-    tiktok_username: "iammoeyzz"
-    tiktok_secuid: "MS4wLjABAAAAuA0SFni04iomRET-oOPiP9XhW2L18YGWnFXnQ51KBjOyUDrTMC59M2M4LxW2ljjp"
-    # TikTok returns an EMPTY item list for this profile (embedding disabled) -> these ids, read from the
-    # profile page 2026-12-02, are fetched one by one (src/tiktok_downloader._videos_from_static_ids).
-    # Add new ids here when Moey posts again.
-    tiktok_video_ids:
-      - "7696570204616412419"
-      - "7696569832426245398"
-      - "7696568332006313238"
-      - "7696554832420801814"
-      - "7696553133560073474"
-      - "7683135974896930070"
-      - "7683135053064359190"
-      - "7683134718514171158"
-      - "7683134339122613526"
-      - "7683134130447535382"
-      - "7683133340462943510"
-      - "7683132578299120918"
-      - "7681764428131650819"
-      - "7679023488312577302"
-      - "7678773243729186070"
-      - "7677268970155674902"
-      - "7674981387136503062"
-      - "7674664910319537430"
-      - "7674130469457333526"
-      - "7672751596618599683"
-      - "7672037187306786070"
-      - "7670500674580286742"
-      - "7670500596226493718"
-      - "7670100795349667094"
-      - "7670100523747413270"
+    # Owner 2026-12-02: source = Moey's MAIN account @moeheidemanns (473K, 1,150 videos), not @iammoeyzz.
+    tiktok_username: "moeheidemanns"
     youtube_channel_name: "Moeyz"
     owner_email: "zahidlateefksa@gmail.com"
     google_credentials_file: "credentials/channel_2_client_secret.json"
