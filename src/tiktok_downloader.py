@@ -488,4 +488,9 @@ def _is_impersonate_error(exc: Exception) -> bool:
 def _clean_title(title: str) -> str:
     """Strip common TikTok junk from titles before storing."""
     # TikTok sometimes sets title to the username or a hashtag dump; keep as-is.
-    return title.strip()
+    # yt-dlp's placeholder for a caption-less post ("TikTok video #<id>") is not a title:
+    # blank it so the upload falls back to "<channel> — <date>".
+    t = title.strip()
+    if t.startswith("TikTok video #"):
+        return ""
+    return t

@@ -714,8 +714,10 @@ def _skip_if_already_on_channel(channel: Dict[str, Any],
     try:
         # The cache remembers which YouTube channel this is, so the extra lookup
         # only happens the first time or after the cache is deleted.
-        known = yt_index.load_index(channel_id, None)
-        if known is None:
+        pl = str(channel.get("youtube_uploads_playlist") or "")
+        cfg_channel = channel.get("youtube_channel_id") or ("UC" + pl[2:] if pl.startswith("UU") else None)
+        known = yt_index.load_index(channel_id, cfg_channel)
+        if known is None and not cfg_channel:
             latest = db.get_any_uploaded_youtube_id(channel_id)
             yt_channel = yt_index.resolve_youtube_channel(latest) if latest else None
             known = yt_index.load_index(channel_id, yt_channel)
