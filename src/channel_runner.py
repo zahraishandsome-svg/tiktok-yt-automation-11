@@ -1079,6 +1079,10 @@ def _resolve_title(channel: Dict[str, Any], video: Dict[str, Any]) -> str:
     title = (video.get("title") or "").strip()
     if len(title) >= 5:
         return title
+    # Channel-set default for caption-less posts (owner 2026-12-02, ch2: same style as his own Shorts).
+    empty_default = (channel.get("empty_caption_title") or "").strip()
+    if empty_default:
+        return empty_default
     # Build fallback: channel name + video date
     channel_name = channel.get("youtube_channel_name") or channel.get("id", "")
     ts = video.get("timestamp")

@@ -6,6 +6,8 @@ channels:
     # Owner 2026-12-02: source = Moey's MAIN account @moeheidemanns (473K, 1,150 videos), not @iammoeyzz.
     tiktok_username: "moeheidemanns"
     youtube_channel_name: "Moeyz"
+    # Title for TikToks with an empty caption (owner 2026-12-02: default + the hashtags of his own Shorts).
+    empty_caption_title: "Moeyz 🤷🏽‍♂️ #fyp #trend #ship #satire"
     owner_email: "zahidlateefksa@gmail.com"
     google_credentials_file: "credentials/channel_2_client_secret.json"
     oauth_token_file: "tokens/channel_2_token.json"
