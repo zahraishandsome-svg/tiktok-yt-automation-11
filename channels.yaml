@@ -18,7 +18,7 @@ channels:
       - satire
       - trend
     youtube_category_id: "23"
-    enabled: true
+    enabled: false   # owner 18 Dec 2026: Moeyz stopped; this YouTube channel is now the MANUAL "Real Life Rapunzel" channel - never upload here
     ai_longform_metadata: English
     max_retry_days: 7
     shorts_max_seconds: 180
